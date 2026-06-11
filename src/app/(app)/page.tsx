@@ -8,13 +8,9 @@ import {
   pendenciasFinanceiras,
 } from "@/lib/data/metrics";
 import { formatCurrency, formatDate, monthLabel } from "@/lib/domain/format";
+import { currentYearMonth } from "@/lib/domain/datetime";
 
 export const dynamic = "force-dynamic";
-
-function nowYearMonth(): { ano: number; mes: number } {
-  const d = new Date();
-  return { ano: d.getFullYear(), mes: d.getMonth() + 1 };
-}
 
 function MetricCard({
   label,
@@ -36,7 +32,7 @@ function MetricCard({
 }
 
 export default async function DashboardPage() {
-  const { ano, mes } = nowYearMonth();
+  const { ano, mes } = currentYearMonth();
   const vendas = await getVendas();
 
   const m = metricasMes(vendas, ano, mes);

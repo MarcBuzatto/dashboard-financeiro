@@ -28,6 +28,8 @@ function venda(
     valor_custo,
     valor_cobrado,
     lucro: Number((valor_cobrado - valor_custo).toFixed(2)),
+    percentual_custo_snapshot: null,
+    percentual_cobranca_snapshot: null,
     status,
     palavras_chave: null,
     endereco_entrega: null,

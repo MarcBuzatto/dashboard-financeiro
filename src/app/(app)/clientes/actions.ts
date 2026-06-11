@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { validateCliente, hasErrors } from "@/lib/domain/validation";
+import { parseDecimalBR } from "@/lib/domain/number";
 import { countVendasDoCliente } from "@/lib/data/clientes";
 import type { ClienteInput } from "@/lib/domain/types";
 
@@ -13,7 +14,7 @@ export interface ActionResult {
 
 function parseClienteForm(formData: FormData): ClienteInput {
   const toNumber = (v: FormDataEntryValue | null) =>
-    v === null || v === "" ? NaN : Number(String(v).replace(",", "."));
+    v === null || v === "" ? NaN : parseDecimalBR(v);
   const trimOrNull = (v: FormDataEntryValue | null) => {
     const s = v ? String(v).trim() : "";
     return s.length > 0 ? s : null;
@@ -37,7 +38,12 @@ export async function createCliente(formData: FormData): Promise<ActionResult> {
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.from("clientes").insert(input);
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Não autorizado." };
+
+  const { error } = await supabase.from("clientes").insert({ ...input, user_id: user.id });
   if (error) return { ok: false, error: "Não foi possível salvar o cliente." };
 
   revalidatePath("/clientes");
@@ -53,6 +59,11 @@ export async function updateCliente(id: string, formData: FormData): Promise<Act
   }
 
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Não autorizado." };
+
   const { error } = await supabase.from("clientes").update(input).eq("id", id);
   if (error) return { ok: false, error: "Não foi possível atualizar o cliente." };
 
@@ -68,6 +79,11 @@ export async function updateCliente(id: string, formData: FormData): Promise<Act
  */
 export async function setClienteAtivo(id: string, ativo: boolean): Promise<ActionResult> {
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Não autorizado." };
+
   const { error } = await supabase.from("clientes").update({ ativo }).eq("id", id);
   if (error) return { ok: false, error: "Não foi possível atualizar o cliente." };
   revalidatePath("/clientes");
@@ -88,6 +104,11 @@ export async function deleteCliente(id: string): Promise<ActionResult> {
     };
   }
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { ok: false, error: "Não autorizado." };
+
   const { error } = await supabase.from("clientes").delete().eq("id", id);
   if (error) return { ok: false, error: "Não foi possível excluir o cliente." };
   revalidatePath("/clientes");

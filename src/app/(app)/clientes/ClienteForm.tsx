@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
 import { computeSaleAmounts } from "@/lib/domain/calc";
+import { parseDecimalBR } from "@/lib/domain/number";
 import { formatCurrency } from "@/lib/domain/format";
 import {
   validateCliente,
@@ -31,8 +32,8 @@ export function ClienteForm({ cliente, onDone }: ClienteFormProps) {
     cliente ? String(cliente.percentual_cobranca) : ""
   );
 
-  const custoNum = Number(custo.replace(",", "."));
-  const cobrancaNum = Number(cobranca.replace(",", "."));
+  const custoNum = parseDecimalBR(custo);
+  const cobrancaNum = parseDecimalBR(cobranca);
 
   const preview = useMemo(() => {
     if (Number.isNaN(custoNum) || Number.isNaN(cobrancaNum)) return null;

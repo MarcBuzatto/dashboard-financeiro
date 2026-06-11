@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/Button";
 import { Input, Select, Textarea } from "@/components/ui/Field";
 import { useToast } from "@/components/ui/Toast";
 import { computeSaleAmounts } from "@/lib/domain/calc";
+import { parseDecimalBR } from "@/lib/domain/number";
+import { todayISO } from "@/lib/domain/datetime";
 import { formatCurrency } from "@/lib/domain/format";
 import { validateVenda, type FieldErrors } from "@/lib/domain/validation";
 import { SALE_STATUSES, STATUS_META } from "@/lib/domain/status";
@@ -27,7 +29,7 @@ interface VendaFormProps {
 }
 
 function hoje(): string {
-  return new Date().toISOString().slice(0, 10);
+  return todayISO();
 }
 
 function SectionTitle({ step, children }: { step: number; children: React.ReactNode }) {
@@ -54,17 +56,21 @@ export function VendaForm({ clientes, venda, clienteIdInicial, onDone }: VendaFo
     [clientes, clienteId]
   );
 
-  const valorNum = Number(valor.replace(",", "."));
+  const valorNum = parseDecimalBR(valor);
   const amounts = useMemo(() => {
     if (!cliente || Number.isNaN(valorNum) || valorNum <= 0) return null;
-    // Em edição, preserva os percentuais snapshot da venda original.
-    if (venda) {
-      const pctCusto = (venda.valor_custo / venda.valor_original_ml) * 100;
-      const pctCobranca = (venda.valor_cobrado / venda.valor_original_ml) * 100;
+    // Editando o MESMO cliente: preserva os percentuais snapshot da venda.
+    // Trocando de cliente (ou criando): usa os percentuais do cliente atual.
+    if (venda && clienteId === venda.cliente_id) {
+      const pctCusto =
+        venda.percentual_custo_snapshot ?? (venda.valor_custo / venda.valor_original_ml) * 100;
+      const pctCobranca =
+        venda.percentual_cobranca_snapshot ??
+        (venda.valor_cobrado / venda.valor_original_ml) * 100;
       return computeSaleAmounts(valorNum, pctCusto, pctCobranca);
     }
     return computeSaleAmounts(valorNum, cliente.percentual_custo, cliente.percentual_cobranca);
-  }, [cliente, valorNum, venda]);
+  }, [cliente, valorNum, venda, clienteId]);
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

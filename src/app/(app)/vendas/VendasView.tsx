@@ -188,7 +188,7 @@ export function VendasView({
                   value={v.status}
                   disabled={pending}
                   onChange={(e) => changeStatus(v, e.target.value as SaleStatus)}
-                  className="ml-auto rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                  className="ml-auto rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {SALE_STATUSES.map((s) => (
                     <option key={s} value={s}>
@@ -197,14 +197,16 @@ export function VendasView({
                   ))}
                 </select>
                 <button
+                  type="button"
                   onClick={() => tryEdit(v)}
-                  className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-medium hover:bg-slate-50"
+                  className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-medium hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   Editar
                 </button>
                 <button
+                  type="button"
                   onClick={() => setDeleting(v)}
-                  className="rounded-lg px-2 py-1 text-xs font-medium text-danger hover:bg-red-50"
+                  className="rounded-lg px-2 py-1 text-xs font-medium text-danger hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
                 >
                   Excluir
                 </button>
@@ -215,9 +217,10 @@ export function VendasView({
       )}
 
       <button
+        type="button"
         onClick={openCreate}
         aria-label="Nova venda"
-        className="fixed bottom-24 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg transition-transform hover:scale-105 sm:bottom-8"
+        className="fixed bottom-24 right-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:bottom-8"
       >
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
           <path d="M12 5v14M5 12h14" />

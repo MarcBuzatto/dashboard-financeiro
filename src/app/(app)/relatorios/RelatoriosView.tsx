@@ -12,6 +12,7 @@ import {
   resumoAnual,
   mesDaVenda,
 } from "@/lib/data/metrics";
+import { currentYearMonth } from "@/lib/domain/datetime";
 import type { VendaComCliente } from "@/lib/domain/types";
 import { LucroChart } from "./LucroChart";
 
@@ -33,10 +34,10 @@ export function RelatoriosView({
   vendas: VendaComCliente[];
   anos: number[];
 }) {
-  const now = new Date();
+  const nowYM = currentYearMonth();
   const [aba, setAba] = useState<Aba>("mensal");
-  const [year, setYear] = useState(anos[0] ?? now.getFullYear());
-  const [month, setMonth] = useState(now.getMonth() + 1);
+  const [year, setYear] = useState(anos[0] ?? nowYM.ano);
+  const [month, setMonth] = useState(nowYM.mes);
 
   const vendasDoMes = useMemo(
     () =>
@@ -60,12 +61,19 @@ export function RelatoriosView({
 
   return (
     <>
-      <div className="mb-4 inline-flex rounded-lg border border-slate-200 bg-surface p-1">
+      <div
+        role="tablist"
+        aria-label="Tipo de relatório"
+        className="mb-4 inline-flex rounded-lg border border-slate-200 bg-surface p-1"
+      >
         {(["mensal", "anual"] as const).map((a) => (
           <button
             key={a}
+            type="button"
+            role="tab"
+            aria-selected={aba === a}
             onClick={() => setAba(a)}
-            className={`min-h-touch rounded-md px-4 text-sm font-medium capitalize ${
+            className={`min-h-touch rounded-md px-4 text-sm font-medium capitalize focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
               aba === a ? "bg-primary text-white" : "text-ink-muted"
             }`}
           >

@@ -42,6 +42,8 @@ export type Database = {
           valor_custo: number;
           valor_cobrado: number;
           lucro: number;
+          percentual_custo_snapshot: number | null;
+          percentual_cobranca_snapshot: number | null;
           status: SaleStatus;
           palavras_chave: string[] | null;
           endereco_entrega: string | null;
@@ -61,6 +63,8 @@ export type Database = {
           valor_custo: number;
           valor_cobrado: number;
           lucro?: number;
+          percentual_custo_snapshot?: number | null;
+          percentual_cobranca_snapshot?: number | null;
           status?: SaleStatus;
           palavras_chave?: string[] | null;
           endereco_entrega?: string | null;

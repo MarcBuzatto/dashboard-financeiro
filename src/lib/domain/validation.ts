@@ -4,6 +4,7 @@
  * client e server.
  */
 import type { ClienteInput, VendaInput } from "./types";
+import { todayISO } from "./datetime";
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;
 
@@ -68,9 +69,8 @@ export function validateVenda(input: Partial<VendaInput>): FieldErrors<VendaInpu
   return errors;
 }
 
-/** Verifica se uma data ISO (YYYY-MM-DD) é posterior a hoje (UTC). */
-export function isFutureDate(iso: string, today: Date = new Date()): boolean {
-  const todayIso = today.toISOString().slice(0, 10);
+/** Verifica se uma data ISO (YYYY-MM-DD) é posterior a hoje (fuso de negócio). */
+export function isFutureDate(iso: string, todayIso: string = todayISO()): boolean {
   return iso > todayIso;
 }
 

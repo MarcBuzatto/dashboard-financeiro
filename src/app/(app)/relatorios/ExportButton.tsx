@@ -7,6 +7,7 @@ import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { exportToXlsx } from "@/lib/export/excel";
 import { monthLabel, monthName } from "@/lib/domain/format";
+import { currentYearMonth } from "@/lib/domain/datetime";
 import { fetchExportRows, type ExportScope } from "./export-actions";
 
 interface ClienteLite {
@@ -38,13 +39,13 @@ export function ExportButton({
   const [open, setOpen] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  const now = new Date();
-  const anosList = anos && anos.length > 0 ? anos : [now.getUTCFullYear()];
+  const nowYM = currentYearMonth();
+  const anosList = anos && anos.length > 0 ? anos : [nowYM.ano];
 
   const [clienteId, setClienteId] = useState(scopeClienteId ?? "");
   const [tipo, setTipo] = useState<ExportScope["tipo"]>("mes");
   const [year, setYear] = useState(initialYear ?? anosList[0]);
-  const [month, setMonth] = useState(initialMonth ?? now.getUTCMonth() + 1);
+  const [month, setMonth] = useState(initialMonth ?? nowYM.mes);
 
   function handleExport() {
     startTransition(async () => {

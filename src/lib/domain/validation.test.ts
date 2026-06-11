@@ -5,6 +5,7 @@ import {
   cobrancaMenorQueCustoAlerta,
   isFutureDate,
 } from "./validation";
+import { todayISO } from "./datetime";
 
 describe("validateCliente", () => {
   it("aceita um cliente válido", () => {
@@ -74,8 +75,11 @@ describe("isFutureDate", () => {
   it("detecta data futura", () => {
     expect(isFutureDate("2999-01-01")).toBe(true);
   });
-  it("aceita hoje", () => {
-    const today = new Date().toISOString().slice(0, 10);
-    expect(isFutureDate(today)).toBe(false);
+  it("aceita hoje (fuso de negócio)", () => {
+    expect(isFutureDate(todayISO())).toBe(false);
+  });
+  it("compara contra o 'hoje' informado", () => {
+    expect(isFutureDate("2025-06-11", "2025-06-10")).toBe(true);
+    expect(isFutureDate("2025-06-10", "2025-06-10")).toBe(false);
   });
 });

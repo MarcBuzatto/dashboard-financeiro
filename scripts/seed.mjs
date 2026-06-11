@@ -83,6 +83,8 @@ async function main() {
         valor_custo: valorCusto,
         valor_cobrado: valorCobrado,
         lucro: round(valorCobrado - valorCusto),
+        percentual_custo_snapshot: cliente.percentual_custo,
+        percentual_cobranca_snapshot: cliente.percentual_cobranca,
         status,
         data_pedido: ymd(daysAgo),
         palavras_chave: ["demo", status],

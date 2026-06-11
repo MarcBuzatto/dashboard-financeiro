@@ -29,6 +29,8 @@ function venda(
     link_ml: null,
     valor_original_ml: over.valor_cobrado * 2,
     lucro: Number((over.valor_cobrado - over.valor_custo).toFixed(2)),
+    percentual_custo_snapshot: null,
+    percentual_cobranca_snapshot: null,
     palavras_chave: null,
     endereco_entrega: null,
     notas: null,
