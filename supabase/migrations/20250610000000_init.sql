@@ -71,6 +71,7 @@ create index vendas_palavras_idx on public.vendas using gin (palavras_chave);
 create or replace function public.enforce_lucro()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.lucro := round(new.valor_cobrado - new.valor_custo, 2);
@@ -89,6 +90,7 @@ create trigger vendas_enforce_lucro
 create or replace function public.set_user_id()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   if new.user_id is null then
@@ -112,6 +114,8 @@ create trigger vendas_set_user_id
 alter table public.clientes enable row level security;
 alter table public.vendas enable row level security;
 
+-- Observação: as policies abaixo são otimizadas para `(select auth.uid())`
+-- na migration 20250610000100_optimize_rls_initplan.sql.
 create policy "clientes_select_own" on public.clientes
   for select using (auth.uid() = user_id);
 create policy "clientes_insert_own" on public.clientes
