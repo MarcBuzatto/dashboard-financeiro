@@ -29,6 +29,7 @@ export type Database = {
           criado_em?: string;
         };
         Update: Partial<Database["public"]["Tables"]["clientes"]["Insert"]>;
+        Relationships: [];
       };
       vendas: {
         Row: {
@@ -70,6 +71,14 @@ export type Database = {
           criado_em?: string;
         };
         Update: Partial<Database["public"]["Tables"]["vendas"]["Insert"]>;
+        Relationships: [
+          {
+            foreignKeyName: "vendas_cliente_id_fkey";
+            columns: ["cliente_id"];
+            referencedRelation: "clientes";
+            referencedColumns: ["id"];
+          },
+        ];
       };
     };
     Views: Record<string, never>;
@@ -77,5 +86,6 @@ export type Database = {
     Enums: {
       sale_status: SaleStatus;
     };
+    CompositeTypes: Record<string, never>;
   };
 };
