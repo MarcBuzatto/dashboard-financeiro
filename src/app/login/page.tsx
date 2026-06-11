@@ -6,6 +6,18 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 
+/** Traduz a mensagem do Supabase Auth para um texto claro em PT-BR. */
+function loginErrorMessage(raw: string): string {
+  const m = raw.toLowerCase();
+  if (m.includes("invalid login credentials")) return "E-mail ou senha incorretos.";
+  if (m.includes("email not confirmed")) return "E-mail ainda não confirmado.";
+  if (m.includes("invalid api key") || m.includes("api key"))
+    return "Configuração do servidor inválida (chave de API). Avise o administrador.";
+  if (m.includes("failed to fetch") || m.includes("network"))
+    return "Falha de conexão. Recarregue a página (Ctrl+Shift+R) e tente de novo.";
+  return raw;
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -17,15 +29,21 @@ export default function LoginPage() {
     e.preventDefault();
     setError(null);
     setLoading(true);
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
-      setError("E-mail ou senha inválidos.");
+    try {
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        setError(loginErrorMessage(error.message));
+        setLoading(false);
+        return;
+      }
+      router.replace("/");
+      router.refresh();
+    } catch {
+      // Erro de rede/configuração (ex.: variáveis de ambiente ausentes).
+      setError("Falha de conexão com o servidor. Recarregue a página (Ctrl+Shift+R) e tente de novo.");
       setLoading(false);
-      return;
     }
-    router.replace("/");
-    router.refresh();
   }
 
   return (
